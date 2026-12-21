@@ -1,0 +1,10 @@
+@echo off
+setlocal DisableDelayedExpansion
+chcp 65001 >nul
+set "RIVIERA_PACKAGE=%~dp0."
+set "RIVIERA_GAME=%~f1"
+{{COMMAND}}
+set "RIVIERA_RC=%ERRORLEVEL%"
+if not "%RIVIERA_RC%"=="0" echo 操作失败，请查看上方提示。
+if /i not "%~2"=="/quiet" pause
+exit /b %RIVIERA_RC%

@@ -1,0 +1,93 @@
+name: Build and release
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'push' || !github.event.deleted
+    name: Check and build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm setup:font
+      - run: pnpm test
+      - name: Match release tag to package version
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: node scripts/check.mjs "$GITHUB_REF_NAME"
+      - run: pnpm build
+      - name: Prepare release notes
+        if: runner.os == 'Linux' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        run: node scripts/notes.mjs "$GITHUB_REF_NAME" > dist/RELEASE.md
+      - name: Stage only release files
+        if: runner.os == 'Linux' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: |
+            dist/Riviera-ZH-*.zip
+            dist/Riviera-Restore-*.zip
+            dist/Riviera-Guide-*.txt
+            dist/SHA256SUMS.txt
+            dist/RELEASE.md
+          if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: dist
+      - name: Check attachment digests
+        working-directory: dist
+        run: sha256sum --check --strict SHA256SUMS.txt
+      - name: Publish notes and four attachments
+        working-directory: dist
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          options=()
+          if [[ "$tag" == *-* ]]; then
+            options+=(--prerelease)
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Riviera 中文补丁 $tag" --notes-file RELEASE.md "${options[@]}" \
+            "Riviera-ZH-$tag.zip" "Riviera-Restore-$tag.zip" \
+            "Riviera-Guide-$tag.txt" SHA256SUMS.txt

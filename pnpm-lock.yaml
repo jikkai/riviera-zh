@@ -1,0 +1,78 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@amamo/verso':
+        specifier: 1.3.2
+        version: 1.3.2
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
+
+packages:
+
+  '@amamo/verso-darwin-arm64@1.3.2':
+    resolution: {integrity: sha512-+qw1qNlG+5b5HQVaKLfbPOu4hE3nLtlybyU1kzuGodE1PwDsumRHbdIChFWZpq7Ky/wJi23x48BM+Mxve3GOhw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@amamo/verso-darwin-x64@1.3.2':
+    resolution: {integrity: sha512-piR5+jq08d3Np4kVIaME+4UX61yR0kxH1SwUrlW40QWoBBSEdICT6x68jNOE7jEKuVeeR9nN55NgD6ATujlzTA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@amamo/verso-linux-arm64@1.3.2':
+    resolution: {integrity: sha512-t+TvIiwa6ZKbP7m/0Xy2PeCEaO0c22GW7+1Mr30zzp5ns8M8c+mKIyojW17fLhRD6fyzkevxRo+zxtlgXN67pg==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@amamo/verso-linux-x64@1.3.2':
+    resolution: {integrity: sha512-+OszeBqmUNAXC1ZS8jOW60c4YtG+7vfiD9GNtx8v5gMuECK2Gw+w00mP5zsNbuO5qOC49CMUMHVI6upwJrKgUA==}
+    cpu: [x64]
+    os: [linux]
+
+  '@amamo/verso-win32-x64@1.3.2':
+    resolution: {integrity: sha512-fMM8998PMeBhQ0hQU+OhfempQQ0iv4imNtXr/ELfdfCgEsKQDRtbBmfelJLMxQGQSNsusRoNlQSl5ZjSMgXOzA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@amamo/verso@1.3.2':
+    resolution: {integrity: sha512-sGw4qBb/A2KtPg9140Hpv/NpOPbdlLvBayTdHsVSe4/znwCTudK+1kSdbinmJqQKNA1iw84FxqmDyIHayJsimA==}
+    engines: {node: '>=22.18.0'}
+    hasBin: true
+
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
+snapshots:
+
+  '@amamo/verso-darwin-arm64@1.3.2':
+    optional: true
+
+  '@amamo/verso-darwin-x64@1.3.2':
+    optional: true
+
+  '@amamo/verso-linux-arm64@1.3.2':
+    optional: true
+
+  '@amamo/verso-linux-x64@1.3.2':
+    optional: true
+
+  '@amamo/verso-win32-x64@1.3.2':
+    optional: true
+
+  '@amamo/verso@1.3.2':
+    optionalDependencies:
+      '@amamo/verso-darwin-arm64': 1.3.2
+      '@amamo/verso-darwin-x64': 1.3.2
+      '@amamo/verso-linux-arm64': 1.3.2
+      '@amamo/verso-linux-x64': 1.3.2
+      '@amamo/verso-win32-x64': 1.3.2
+
+  fflate@0.8.4: {}

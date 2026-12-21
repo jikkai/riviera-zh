@@ -1,0 +1,61 @@
+# Riviera ～约束之地～ 简体中文补丁
+
+适用于 Windows 上的 Steam 日文版《Riviera ～約束の地リヴィエラ～》。
+
+## 实机截图
+
+[![EX 菜单中的简体中文选项和提示“看看你收集了哪些道具。”](docs/screenshots/extra-menu.jpg)](docs/screenshots/extra-menu.jpg)
+
+| 道具图鉴与技能效果 | 难度选择与模式说明 |
+| :---: | :---: |
+| [![神剑神威的斩击技能、攻击目标和效果](docs/screenshots/item-library.jpg)](docs/screenshots/item-library.jpg) | [![标准模式的中文介绍和道具使用规则](docs/screenshots/difficulty.jpg)](docs/screenshots/difficulty.jpg) |
+
+## 下载和安装
+
+1. 在本仓库 **Releases** 页面下载 `Riviera-ZH-vX.Y.Z.zip`。选择与游戏版本对应的汉化包。玩家无需安装 Node.js。
+2. 保持 Steam 的游戏语言为日语，退出游戏。完整解压下载的 ZIP，保留同目录的 `patch` 文件夹。
+3. 双击 **安装汉化.cmd**。如果使用其他 Steam 库，或电脑上有多份游戏，请把目标 `Riviera.exe` 拖到该脚本上。
+4. 看到安装成功提示后，从 Steam 启动游戏。标题画面的 `Game Start` 为开始游戏。
+
+安装工具会核对原版文件与补丁的 SHA-256。通过校验后，工具会在游戏目录新增 `RivZhFont.dll`，更新 `Riviera.exe` 中的译文和图形库名称。字体组件只重绘游戏字表中的汉字，其余绘图仍由原版 `libGLESv2.dll` 处理。不修改原版图形库、资源包、系统字体或存档。请勿单独移除组件，否则游戏可能无法启动。若检测到未知版本，请停止安装并核对 Steam 的语言与版本。
+
+**请保留游戏目录中的 `Riviera.exe.jp-15612042.bak` 和 `.undo` 文件。** 前者是原版备份，后者可在备份丢失时重建原版。两者都只供本机使用。
+
+## 还原和升级
+
+退出游戏后，运行汉化包里的 **还原日文.cmd**。如果汉化包已删除，可以从同一 Release 下载独立还原包。还原工具依赖本机备份或匹配的恢复文件。还原时会移除与该版本校验值相符的字体组件。若提示已有不同的同名组件，请先用之前版本的还原工具还原。
+
+Steam 更新、切换语言或验证文件可能会覆盖汉化。
+
+## 从源码构建
+
+推荐 Node.js 24 和 `package.json` 指定的 pnpm 版本。首次构建请准备 Python 3 与 pip，运行 `pnpm setup:font` 将 Zig 0.14.1 安装到项目的 `node_modules/.font-tools/`。如已安装该版本，可省略这一步并确保 `zig` 在 PATH 上，或将环境变量 `ZIG` 指向其可执行文件。构建和自动测试均无需原版游戏文件。
+
+```sh
+pnpm install
+pnpm setup:font
+pnpm check
+pnpm test
+pnpm build
+```
+
+`dist/` 中会生成四个文件。首次使用只需下载汉化包。
+
+| 文件 | 用途 |
+| --- | --- |
+| `Riviera-ZH-vX.Y.Z.zip` | 汉化数据、字体组件、安装与还原脚本、使用说明、许可证 |
+| `Riviera-Restore-vX.Y.Z.zip` | 单独下载的还原工具、使用说明、许可证 |
+| `Riviera-Guide-vX.Y.Z.txt` | 可直接阅读的中文使用说明 |
+| `SHA256SUMS.txt` | 前三个文件的 SHA-256 校验值 |
+
+在下载目录运行 `Get-FileHash -Algorithm SHA256 .\Riviera-ZH-v1.1.0.zip` 即可核对下载文件。其他版本请替换命令中的版本号。
+
+## 校对与开发
+
+译文按章节和用途存放在 [translations](translations/) 下。每个条目都有固定的字节上限和控制标记。请先阅读[贡献指南](CONTRIBUTING.md)。有错字、缺字、断句或显示问题时，欢迎附上补丁版本、章节和画面位置反馈。
+
+## 署名与许可
+
+[MIT License](LICENSE)
+
+本项目为非官方汉化。仓库及发布包不附带原版游戏程序、字库文件或玩家备份。截图仅用于展示汉化效果。截图中的游戏画面及其他第三方内容归各自权利人所有，MIT 许可仅适用于贡献者有权授权的内容。

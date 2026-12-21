@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.exe
+*.dll
+*.bak
+*.undo
+*.tmp
+*.dat
+*.zip
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini
+.verso/

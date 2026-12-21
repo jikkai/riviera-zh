@@ -1,0 +1,14 @@
+[changelog]
+enabled = true
+infile = "CHANGELOG.md"
+preset = "keep-a-changelog"
+
+[git]
+require_clean_worktree = true
+commit_message = "chore(release): v${version}"
+tag_name = "v${version}"
+push = "atomic"
+
+[hooks]
+before_version = "pnpm test"
+after_version = "pnpm build"

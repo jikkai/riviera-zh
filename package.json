@@ -1,0 +1,27 @@
+{
+  "name": "riviera-zh",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Riviera ～约束之地～ Steam 日文版游戏内中文补丁",
+  "license": "MIT",
+  "author": "白熱 <sonne@asaki.me>",
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "release": "verso",
+    "release:doctor": "verso doctor",
+    "release:notes": "node scripts/notes.mjs",
+    "verify:game": "node scripts/verify-game.mjs",
+    "setup:font": "python -m pip install --only-binary=:all: --no-deps --target node_modules/.font-tools ziglang==0.14.1"
+  },
+  "devDependencies": {
+    "@amamo/verso": "1.3.2",
+    "fflate": "0.8.4"
+  }
+}
