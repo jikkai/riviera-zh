@@ -1,5 +1,5 @@
 # Rendered into each Windows launcher at build time. The launcher supplies
-# $install, $version, $original, $legacy, $build, $size, $slots, $dataHash.
+# $install, $version, $original, $legacy, $build, $size, $slots, $folder, $fontHashes, $dataHash.
 $ErrorActionPreference = 'Stop'
 
 function Get-RivieraHash([byte[]]$bytes) {
@@ -104,12 +104,13 @@ if ((Get-RivieraHash $bytes) -ne $original) { throw '日文原版校验失败。
 if (!$hasBackup) { Write-RivieraFile $bak $bytes $false }
 $font = Join-Path ([IO.Path]::GetDirectoryName($exe)) 'RivZhFont.dll'
 $hasFont = [IO.File]::Exists($font)
-$matched = $hasFont -and (Get-RivieraHash ([IO.File]::ReadAllBytes($font))) -eq $fontHash
+$matched = $hasFont -and (Get-RivieraHash ([IO.File]::ReadAllBytes($font))) -in $fontHashes
 if ($install) {
-    if ($hasFont -and !$matched) { throw '存在不同版本的 RivZhFont.dll。请先使用原补丁还原，或自行保管同名文件。' }
-    $native = [IO.File]::ReadAllBytes((Join-Path $homeDir 'patch\RivZhFont.dll'))
-    if ((Get-RivieraHash $native) -ne $fontHash) { throw '字体组件不完整，请重新解压。' }
-    $data = [IO.File]::ReadAllBytes((Join-Path $homeDir 'patch\zh.dat'))
+    if ($hasFont -and !$matched) { throw '存在不同语言或版本的 RivZhFont.dll。请先用原补丁还原日文，或自行保管同名文件。' }
+    $patch = Join-Path $homeDir $folder
+    $native = [IO.File]::ReadAllBytes((Join-Path $patch 'RivZhFont.dll'))
+    if ((Get-RivieraHash $native) -notin $fontHashes) { throw '字体组件不完整，请重新解压。' }
+    $data = [IO.File]::ReadAllBytes((Join-Path $patch 'zh.dat'))
     if ((Get-RivieraHash $data) -ne $dataHash) { throw '补丁不完整，请重新解压。' }
     Switch-RivieraText $bytes $data
     $target = Get-RivieraHash $bytes
@@ -124,8 +125,8 @@ if ($install) {
 try {
     Write-RivieraFile $exe $bytes $true
 } catch {
-    if ($install -and !$hasFont -and (Get-RivieraHash ([IO.File]::ReadAllBytes($font))) -eq $fontHash) { [IO.File]::Delete($font) }
+    if ($install -and !$hasFont -and (Get-RivieraHash ([IO.File]::ReadAllBytes($font))) -in $fontHashes) { [IO.File]::Delete($font) }
     throw
 }
-if (!$install -and $matched -and (Get-RivieraHash ([IO.File]::ReadAllBytes($font))) -eq $fontHash) { [IO.File]::Delete($font) }
+if (!$install -and $matched -and (Get-RivieraHash ([IO.File]::ReadAllBytes($font))) -in $fontHashes) { [IO.File]::Delete($font) }
 if ($install) { Write-Host '汉化已安装，请保持 Steam 语言为日语。' } else { Write-Host '已恢复日文原版。' }
