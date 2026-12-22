@@ -1,8 +1,16 @@
-// Riviera, Steam JP 15612042. Build the simplified Chinese atlas on the
+// Riviera, Steam JP 15612042. Build the Chinese atlas on the
 // user's machine with Windows GDI. No texture or font files are distributed.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "glyphs.h"
+
+#ifdef TRADITIONAL_CHINESE
+#define FONT_CHARSET CHINESEBIG5_CHARSET
+#define FONT_FACE L"Microsoft JhengHei"
+#else
+#define FONT_CHARSET GB2312_CHARSET
+#define FONT_FACE L"Microsoft YaHei"
+#endif
 
 enum { CELL = 68, COLS = 58, ROWS = 37, W = COLS * CELL, H = ROWS * CELL };
 typedef unsigned char byte;
@@ -26,9 +34,9 @@ static int isFontAtlas(const byte *pixels) {
 static void drawGlyphs(byte *rgba) {
     HDC dc = CreateCompatibleDC(NULL);
     if (!dc) return;
-    HFONT font = CreateFontW(-56, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, GB2312_CHARSET,
+    HFONT font = CreateFontW(-56, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, FONT_CHARSET,
         OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH,
-        L"Microsoft YaHei");
+        FONT_FACE);
     if (!font) { DeleteDC(dc); return; }
     HGDIOBJ previous = SelectObject(dc, font);
     TEXTMETRICW metrics;

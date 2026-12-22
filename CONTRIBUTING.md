@@ -2,7 +2,7 @@
 
 ## 反馈显示或翻译问题
 
-请提供补丁版本、Steam Build、章节或菜单位置、当前文字和建议改法。缺字或断行问题可以附局部截图。请勿上传游戏程序、存档、原版备份或恢复文件。
+请提供所选语言、补丁版本、Steam Build、章节或菜单位置、当前文字和建议改法。缺字或断行问题可以附局部截图。请勿上传游戏程序、存档、原版备份或恢复文件。
 
 ## 修改一条译文
 
@@ -20,11 +20,23 @@
 - 本例的上限是 97 个 UTF-8 字节，包含全部标记。请根据提示缩短超长译文。写成日常对话，保留人物语气。字节不够时先缩短句子，不要把“你”“我们”“怎么”改成文言代词和疑问词。
 - [data/characters.txt](data/characters.txt) 记录原有字形和特殊符号。[data/slots.json](data/slots.json) 列出可重新分配的字位。[data/layout.json](data/layout.json) 按顺序记录地址、字节上限和控制标记。普通校对无需改动这两个文件或 [data/game.json](data/game.json)。
 
+## 繁体译文
+
+两版共用 `translations/` 中的简体底稿。构建时 [traditional.mjs](scripts/traditional.mjs) 用 `opencc-js` 的 `cn → tw` 转换字形，再用项目词表处理多义字、专名和界面用语。玩家无需安装转换工具。
+
+- 两版通用的修改请直接编辑简体底稿。仅影响繁体的修正请在 `terms` 中添加转换后的词组，例如 `['露裡', '露里']`。尽量使用完整词组，保留原有断行。仅用于界面的词放在 `menu` 中，以免把对白中的“保存体力”也改成“儲存體力”。
+- 请检查同一词组在其他章节中的用法，并在 [catalog.test.mjs](test/catalog.test.mjs) 中给易错译文添加示例。配音表中角色名后的日文姓名保持原样。
+- 可运行以下命令查看某一条繁体译文，替换末尾的地址即可。
+
+```sh
+node --input-type=module -e "import { loadTranslations } from './scripts/catalog.mjs'; console.log(loadTranslations('zh-Hant').get('002c8c30'))"
+```
+
 ## 中文字库
 
-请直接编辑简体中文。构建时 `makeFont` 会保留仍在用的原字符，将新增汉字映射到闲置字位，并从同一张表生成 [字体组件](windows/font.c) 所需的字形清单。`pnpm check` 会显示使用量和剩余字位。如果超出容量，请优先调整生僻字。
+简繁两版分别分配字位。构建时 `makeFont` 会保留仍在用的原字符，将新增汉字映射到闲置字位，并从同一张表生成 [字体组件](windows/font.c) 所需的字形清单。`pnpm check` 会显示使用量和剩余字位。如果超出容量，请优先调整生僻字。
 
-组件通过 Windows GDI 从微软雅黑读取轮廓。游戏加载 58 列、37 行的字形贴图时，组件只重绘指定字位。不同场景的字形边缘略有差别，因此还要检查字间的透明间隙。请同时检查读档列表、EX 菜单和实际对白。每次更新都要一起打包 `zh.dat`、`RivZhFont.dll` 和脚本，混用版本可能导致错字。
+组件通过 Windows GDI 读取字形轮廓。简体版使用微软雅黑，繁体版使用微軟正黑體。游戏加载 58 列、37 行的字形贴图时，组件只重绘指定字位。不同场景的字形边缘略有差别，因此还要检查字间的透明间隙。请同时检查读档列表、EX 菜单和实际对白。每次更新都要一起打包 `zh.dat`、`RivZhFont.dll` 和脚本。简体版文件放在 `patch/`，繁体版放在 `patch-hant/`，混用会导致错字。
 
 ## 检查改动
 
@@ -42,9 +54,10 @@ pnpm build
 
 ```powershell
 pnpm verify:game "D:\Games\Riviera\Riviera.exe.jp-15612042.bak"
+pnpm verify:game --hant "D:\Games\Riviera\Riviera.exe.jp-15612042.bak"
 ```
 
-这个命令只在内存中应用补丁，并输出结果的 SHA-256。可额外传入预期摘要作为第二个参数。不需要把原版复制进仓库。
+第一条命令验证简体版，第二条验证繁体版。两者只在内存中应用补丁，并输出结果的 SHA-256。可在路径后追加预期摘要。不需要把原版复制进仓库。
 
 ## 提交前
 

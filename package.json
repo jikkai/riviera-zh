@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@amamo/verso": "1.3.2",
-    "fflate": "0.8.4"
+    "fflate": "0.8.4",
+    "opencc-js": "1.4.2"
   }
 }

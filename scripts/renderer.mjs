@@ -7,7 +7,7 @@ import { root, read, sha256 } from './catalog.mjs'
 const local = join(root, 'node_modules', '.font-tools', 'ziglang', process.platform === 'win32' ? 'zig.exe' : 'zig')
 const zig = process.env.ZIG || (existsSync(local) ? local : 'zig')
 
-function compile(temp, glyphs) {
+function compile(temp, glyphs, locale) {
   const run = (...args) => execFileSync(zig, args, { cwd: temp, windowsHide: true, encoding: 'utf8' })
   const version = run('version').trim()
   if (version !== '0.14.1') throw Error('需要 Zig 0.14.1，请先运行 pnpm setup:font')
@@ -23,6 +23,7 @@ function compile(temp, glyphs) {
   write('renderer.def', read('windows/renderer.def'))
   write('font.c', read('windows/font.c'))
   write('glyphs.h', [
+    locale === 'zh-Hant' ? '#define TRADITIONAL_CHINESE' : '',
     'static const struct Glyph { unsigned short slot, ch; } glyphs[] = {',
     ...glyphs.map(([slot, c]) => '    {' + slot + ', ' + c.codePointAt(0) + '},'),
     '};',
@@ -34,14 +35,15 @@ function compile(temp, glyphs) {
   return readFileSync(join(temp, 'RivZhFont.dll'))
 }
 
-let cached
-export function renderer(glyphs) {
-  const key = sha256(JSON.stringify(glyphs))
-  if (key === cached?.key) return cached.data
+const cache = new Map()
+export function renderer(glyphs, locale = 'zh-Hans') {
+  const key = sha256(JSON.stringify([locale, glyphs]))
+  if (cache.has(key)) return cache.get(key)
   const dir = mkdtempSync(join(tmpdir(), 'riviera-render-'))
   try {
-    cached = { key, data: compile(dir, glyphs) }
-    return cached.data
+    const data = compile(dir, glyphs, locale)
+    cache.set(key, data)
+    return data
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

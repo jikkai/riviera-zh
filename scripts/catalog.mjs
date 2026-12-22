@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { traditionalText } from './traditional.mjs'
 
+export const locales = ['zh-Hans', 'zh-Hant']
 export const root = fileURLToPath(new URL('../', import.meta.url))
 export const read = file => readFileSync(join(root, file), 'utf8').replaceAll('\r\n', '\n')
 export const sha256 = data => createHash('sha256').update(data).digest('hex')
@@ -56,14 +58,15 @@ export function parseTranslations(source, name) {
   return strings
 }
 
-export function loadTranslations() {
+export function loadTranslations(locale = 'zh-Hans') {
+  if (!locales.includes(locale)) throw Error('不支持的语言 ' + locale)
   const rows = new Map()
   const names = readdirSync(join(root, 'translations')).filter(n => n.endsWith('.json')).sort()
   for (const name of names) {
     const strings = parseTranslations(read('translations/' + name), name)
     for (const [address, text] of Object.entries(strings)) {
       if (rows.has(address)) throw Error(name + ' 重复地址 ' + address)
-      rows.set(address, text)
+      rows.set(address, locale === 'zh-Hant' ? traditionalText(text, name) : text)
     }
   }
   return rows
