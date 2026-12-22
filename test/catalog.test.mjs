@@ -3,8 +3,9 @@ import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
 import { unzipSync } from 'fflate'
 import {
-  rendererName, rendererOffset, makeFont, applyInMemory, compile, game, layout, loadTranslations, locales, parseTranslations, pkg, root, sha256, validateTag, validateText,
+  rendererName, rendererOffset, makeFont, applyInMemory, compile, game, layout, loadTranslations, locales, parseTranslations, pkg, reserved, root, sha256, validateTag, validateText,
 } from '../scripts/catalog.mjs'
+import { verifyGlyphs } from '../scripts/verify-glyphs.mjs'
 import { artifacts, names } from '../scripts/artifacts.mjs'
 
 const tag = 'v' + pkg.version
@@ -35,6 +36,41 @@ for (const locale of locales) test(locale + ' text fits the pinned layout and pr
   assert.throws(() => compile(new Map()), /条数/)
 })
 
+for (const locale of locales) test(locale + ' renders short labels without changing unpatched names', () => {
+  const rows = loadTranslations(locale)
+  const hant = locale === 'zh-Hant'
+  const { aliases } = makeFont(rows)
+  const decode = new Map([...aliases].map(([c, wire]) => [wire, c]))
+  const raw = Buffer.alloc(game.fileSize)
+  raw[0x2a8e47] = 0xc2
+  raw.write('磯貝', 0x382d00)
+  // The Japanese prompt uses three bytes in an eight-byte aligned field.
+  raw.write('鎖', 0x2a9d70)
+  const image = applyInMemory(raw, compile(rows))
+  const displayed = start => Array.from(image.toString('utf8', start, image.indexOf(0, start)),
+    c => decode.get(c) ?? c).join('')
+  assert.equal(displayed(0x2a9d70), hant ? '鐵鏈' : '铁链')
+  assert.equal(image[0x2a9d77], 0)
+  assert.equal(displayed(0x2a9d78), hant ? '沿著鐵鏈走過去' : '沿着铁链走过去')
+  assert.equal(displayed(0x2ad1d8), hant ? '紙片' : '纸片')
+  assert.equal(displayed(0x2abcdc), '巢')
+  assert.equal(displayed(0x381bd8), hant ? '淚' : '泪')
+  assert.equal(displayed(0x38d984), hant ? '魚' : '鱼')
+  assert.equal(displayed(0x2af998), hant ? '深暗迷宮Ⅵ' : '深暗迷宫Ⅵ')
+  assert.equal(displayed(0x379ec0), displayed(0x5430a8))
+  assert.equal(image[0x2a8e47], 0xc2)
+  assert.equal(displayed(0x382d00), '磯貝')
+  for (const wire of aliases.values()) assert.ok(!reserved.has(wire), wire)
+  assert.equal(verifyGlyphs(raw, image, rows), 1)
+  // Emulate a forgotten source label using a cell now assigned to Chinese.
+  const wire = aliases.values().next().value
+  raw.write(wire, 0x382d00)
+  image.write(wire, 0x382d00)
+  assert.throws(() => verifyGlyphs(raw, image, rows), /字形被替换/)
+  raw[0x2a8e47] = 0xc1
+  assert.throws(() => applyInMemory(raw, compile(rows)), /地址表不匹配/)
+})
+
 test('reject missing controls, out-of-font glyphs and overflow', () => {
   const plain = ['00000001', 6, []]
   validateText(plain, '伊恩')
@@ -44,6 +80,10 @@ test('reject missing controls, out-of-font glyphs and overflow', () => {
   const voice = ['00000002', 128, ['V(test_001)', 'B3', ',', 'p1']]
   validateText(voice, 'V(test_001)B3,p1')
   assert.throws(() => validateText(voice, 'V(test_001)B1,p1'), /标记/)
+  const range = layout.find(([key]) => key === '003966b0')
+  assert.deepEqual(range[2], ['%s', '%s'])
+  assert.throws(() => validateText(range, '随机攻击%s次'), /标记/)
+  assert.throws(() => validateText(range, '随机攻击%d～%s次'), /标记/)
   assert.throws(() => validateText(voice, 'V(test_001)p1,B3'), /标记/)
 })
 
