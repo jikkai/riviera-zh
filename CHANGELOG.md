@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+### Added
+
+- add Traditional Chinese support for Riviera ([#1](https://github.com/jikkai/riviera-zh/issues/1)) ([2693ade](https://github.com/jikkai/riviera-zh/commit/2693adedd8036f3380a4be5df7bea068451261d3))
+
+### Changed
+
+- update dependencies ([a988499](https://github.com/jikkai/riviera-zh/commit/a988499bf9d988793a95ae52561b1c020b4ce1bf))
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed
@@ -22,3 +32,6 @@
 - 整理 Steam 日文版 Build 15612042 的 13,820 处中文替换文本，覆盖主线、支线、结局、战斗、物品和系统提示。
 - 提供 Windows 汉化与日文还原工具，兼容已有 v0.1 和 v1.0 用户。
 - 加入可编辑的分章译文、字库与控制符检查、自动打包和标签发布流程。
+
+[Unreleased]: https://github.com/jikkai/riviera-zh/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/jikkai/riviera-zh/compare/v1.1.0...v1.2.0
