@@ -12,11 +12,13 @@ export const game = JSON.parse(read('data/game.json'))
 export const pkg = JSON.parse(read('package.json'))
 export const layout = JSON.parse(read('data/layout.json'))
 const glyphs = new Set(read('data/characters.txt').trimEnd())
-export const codes = text => text.match(/V\([^)]+\)|,|B[1-9]|c\d|p\d|%d|\n/g) ?? []
+export const codes = text => text.match(/V\([^)]+\)|,|B[1-9]|c\d|p\d|%[ds]|\n/g) ?? []
 
 // The original atlas has a fixed number of cells. Keep used characters in
 // place and assign unused Japanese cells to the missing Chinese glyphs.
 const slots = JSON.parse(read('data/slots.json'))
+// Names displayed from unpatched staff and voice credits still use the same atlas.
+export const reserved = new Set(read('data/reserved.txt').trimEnd())
 export const rendererName = 'RivZhFont.dll'
 export const rendererOffset = 0x3f8270
 export const patchLayout = [...layout, [rendererOffset.toString(16).padStart(8, '0'), rendererName.length, []]]
@@ -26,7 +28,7 @@ export function makeFont(rows = loadTranslations()) {
   const chars = new Set([...rows.values()].join(''))
   const needed = [...chars].filter(c => /[一-鿿]/u.test(c)).sort()
   const original = new Map(slots.map(([i, c]) => [c, i]))
-  const free = slots.filter(([, c]) => !chars.has(c)).reverse()
+  const free = slots.filter(([, c]) => !chars.has(c) && !reserved.has(c)).reverse()
   const glyphs = [], aliases = new Map()
   for (const c of needed) {
     let slot = original.get(c)
@@ -116,8 +118,11 @@ export function applyInMemory(input, records) {
   let p = 0
   for (const [key, size] of patchLayout) {
     const offset = parseInt(key, 16)
+    // The first map label follows a four-byte value, not another string.
+    const prefix = input[offset - 1]
     if (records.readUInt32LE(p) !== offset || records.readUInt16LE(p + 4) !== size ||
-        input[offset - 1] !== 0 || input[offset + size] !== 0) throw Error('地址表不匹配 ' + key)
+        (prefix !== 0 && !(offset === 0x2a8e48 && prefix === 0xc2)) ||
+        input[offset + size] !== 0) throw Error('地址表不匹配 ' + key)
     records.copy(output, offset, p + 6, p + 6 + size)
     p += 6 + size
   }

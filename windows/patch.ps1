@@ -48,7 +48,9 @@ function Switch-RivieraText([byte[]]$image, [byte[]]$records, $total=$slots) {
             throw '文本位置异常。'
         }
         $end = $start+$n
-        if ($image[$start-1] -or $image[$end]) { throw '文本边界异常。' }
+        # First map label follows a numeric field in Build 15612042.
+        $pre = $image[$start-1]
+        if (($pre -and !($start -eq 0x2a8e48 -and $pre -eq 0xc2)) -or $image[$end]) { throw '文本边界异常。' }
         [Buffer]::BlockCopy($image, $start, $scratch, 0, $n)
         [Buffer]::BlockCopy($records, $p, $image, $start, $n)
         [Buffer]::BlockCopy($scratch, 0, $records, $p, $n)
@@ -92,7 +94,8 @@ if ($current -ne $original) {
         $bytes = [IO.File]::ReadAllBytes($bak)
     } elseif ([IO.File]::Exists($undo)) {
         $nSlots = $slots
-        if ($current -in $legacy) { $nSlots = $slots - 1 }
+        # v0.1 and v1.0 recovery files have a fixed record count, independent of later translations.
+        if ($current -in $legacy) { $nSlots = 13820 }
         Switch-RivieraText $bytes ([IO.File]::ReadAllBytes($undo)) $nSlots
     } elseif ($current -in $legacy) {
         throw '缺少旧版备份。请先用旧版还原包或 Steam 恢复日文原版。'
