@@ -19,6 +19,8 @@ test('Windows launchers install, switch and restore both editions on a synthetic
   const backup = exe + '.jp-' + game.build + '.bak'
   const installed = join(dir, 'RivZhFont.dll')
   const raw = Buffer.alloc(game.fileSize)
+  raw[0x2a8e47] = 0xc2
+  raw.write('鎖', 0x2a9d70)
   const original = sha256(raw)
   const hash = () => sha256(readFileSync(exe))
   writeFileSync(exe, raw)
