@@ -81,6 +81,8 @@ test('reproducible ZIPs contain only allowlisted files and the compiled text', (
     const launcher = Buffer.from(installZip[base + script]).toString()
     assert.equal(native.toString('ascii', 0, 2), 'MZ')
     assert.ok(native.includes(Buffer.from(face, 'utf16le')))
+    const settings = locale === 'zh-Hant' ? '還原預設值' : '恢复默认设置'
+    assert.ok(native.includes(Buffer.from(settings, 'utf16le')))
     assert.ok(compile(loadTranslations(locale)).equals(patch))
     assert.ok(launcher.includes("$folder = '" + folder + "'"))
     assert.ok(launcher.includes("$fontHashes = @('" + sha256(native) + "')"))

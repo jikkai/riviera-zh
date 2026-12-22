@@ -10,7 +10,7 @@ Windows / Steam 日文版 / Build {{BUILD}} / AppID {{APP}}
 
 还原和切换语言
 退出游戏，运行汉化包或 Riviera-Restore-{{TAG}}.zip 内的“{{RESTORE}}”。
-切换简繁时，先用当前版本的还原工具恢复日文原版，再运行另一种语言的安装脚本。请勿混用两版的字体组件或补丁数据。
+升级或切换简繁时，先用当前版本的还原工具恢复日文原版，再运行另一种语言的安装脚本。请勿混用两版的字体组件或补丁数据。
 脚本优先查找自身目录和上一级目录，其次查找 Steam 默认库。
 有多份游戏时，请把目标 Riviera.exe 拖到相应脚本上，避免选错路径。
 无需安装 Node.js 或 pnpm。
@@ -25,7 +25,7 @@ Windows / Steam 日文版 / Build {{BUILD}} / AppID {{APP}}
 
 内容与限制
 本版共 {{COUNT}} 处文本替换，覆盖各章、隐藏路线、结局、物品、战斗、图鉴和系统提示。
-对白采用现代汉语，简体版使用 Microsoft YaHei，繁体版使用 Microsoft JhengHei。请确保 Windows 已安装对应字体。图片文字、语音、部分英文标签和制作人员姓名保留原样。
+对白采用现代汉语，简体版使用 Microsoft YaHei，繁体版使用 Microsoft JhengHei。请确保 Windows 已安装对应字体。标题画面和游戏菜单的齿轮设置页支持中文，包含战斗、声音、界面和其他选项。其余图片文字、语音、部分英文标签和制作人员姓名保留原样。
 标题画面选 Game Start。MOVE 为移动，QUEST 为探索，Over Skill 为奥义，Overdrive 为能量表。
 Steam 更新、切换语言或验证完整性可能覆盖汉化。更新后若版本不匹配，切勿强装。
 

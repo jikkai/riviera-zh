@@ -3,11 +3,12 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { root, read, sha256 } from './catalog.mjs'
+import { settingsHeader, settingsLabels } from './settings.mjs'
 
 const local = join(root, 'node_modules', '.font-tools', 'ziglang', process.platform === 'win32' ? 'zig.exe' : 'zig')
 const zig = process.env.ZIG || (existsSync(local) ? local : 'zig')
 
-function compile(temp, glyphs, locale) {
+function compile(temp, glyphs, locale, labels) {
   const run = (...args) => execFileSync(zig, args, { cwd: temp, windowsHide: true, encoding: 'utf8' })
   const version = run('version').trim()
   if (version !== '0.14.1') throw Error('需要 Zig 0.14.1，请先运行 pnpm setup:font')
@@ -22,6 +23,8 @@ function compile(temp, glyphs, locale) {
     'GetGlyphOutlineW', 'GetTextMetricsW', 'SelectObject'])
   write('renderer.def', read('windows/renderer.def'))
   write('font.c', read('windows/font.c'))
+  write('settings.h', read('windows/settings.h'))
+  write('labels.h', settingsHeader(labels))
   write('glyphs.h', [
     locale === 'zh-Hant' ? '#define TRADITIONAL_CHINESE' : '',
     'static const struct Glyph { unsigned short slot, ch; } glyphs[] = {',
@@ -37,11 +40,12 @@ function compile(temp, glyphs, locale) {
 
 const cache = new Map()
 export function renderer(glyphs, locale = 'zh-Hans') {
-  const key = sha256(JSON.stringify([locale, glyphs]))
+  const labels = settingsLabels(locale)
+  const key = sha256(JSON.stringify([locale, glyphs, labels]))
   if (cache.has(key)) return cache.get(key)
   const dir = mkdtempSync(join(tmpdir(), 'riviera-render-'))
   try {
-    const data = compile(dir, glyphs, locale)
+    const data = compile(dir, glyphs, locale, labels)
     cache.set(key, data)
     return data
   } finally {
