@@ -6,6 +6,7 @@ import {
   rendererName, rendererOffset, makeFont, applyInMemory, compile, game, layout, loadTranslations, locales, parseTranslations, pkg, reserved, root, sha256, validateTag, validateText,
 } from '../scripts/catalog.mjs'
 import { verifyGlyphs } from '../scripts/verify-glyphs.mjs'
+import { traditionalText } from '../scripts/traditional.mjs'
 import { artifacts, names } from '../scripts/artifacts.mjs'
 
 const tag = 'v' + pkg.version
@@ -191,13 +192,29 @@ test('Traditional Chinese preserves controls, line breaks, names and game termin
   assert.match(hant.get('002c91b0'), /「回復藥」/)
   assert.equal(hant.get('0037e7d8'), '設定')
   assert.equal(hant.get('003812f0'), '儲存')
-  assert.match(hant.get('0035c000'), /保存體力/)
-  assert.match(hant.get('00326220'), /早就乾了/)
-  assert.match(hant.get('00316e50'), /你們幹的/)
+  assert.match(hant.get('0035c000'), /留點體力/)
+  assert.match(hant.get('00326220'), /乾枯/)
+  assert.match(hant.get('00316e50'), /水是你們放的/)
+  assert.equal(traditionalText('保存体力，早就干了，你们干的', 'chapter-4.json'),
+    '保存體力，早就乾了，你們幹的')
   assert.equal(hant.get('00393ce8'), '選單')
   assert.equal(hant.get('005425a8'), '露里')
   assert.match(hant.get('0038b7f0'), /露;里/)
   assert.match(hant.get('00395cd0'), /^麻里壽　+鈴木　麻里子$/)
   assert.match(hant.get('00395dc0'), /陰山　真寿美$/)
   assert.equal(hans.get('00393ce8'), '菜单')
+})
+
+for (const locale of locales) test(locale + ' keeps story meaning across dialogue, choices and voice replay', () => {
+  const rows = loadTranslations(locale)
+  const tw = locale === 'zh-Hant'
+  const line = key => rows.get(key).replace(/V\([^)]+\)|;/g, '')
+  assert.equal(line('0032a8e8'), tw ? '這裡進水了！' : '这里进水了！')
+  assert.ok(line('002c3070').includes(tw ? '她讓我去巨樹遺蹟封印魔神' : '她让我去巨树遗迹封印魔神'))
+  assert.ok(line('002c6390').includes(tw ? '簽個名' : '签个名'))
+  assert.ok(line('002f6770').includes(tw ? '乾透了' : '干透了'))
+  assert.ok(line('002ed3b0').endsWith(line('003857d0')))
+  assert.ok(line('003857d0').includes(tw ? '是你幹的' : '是你干的'))
+  for (const id of ['0036e7b0', '002ad268']) assert.ok(line(id).includes('雷悠'))
+  assert.ok(line('002e3620').includes(tw ? '打噴嚏' : '打喷嚏'))
 })
