@@ -74,20 +74,27 @@ static void drawGlyphs(byte *rgba) {
     DeleteDC(dc);
 }
 
-// This game uploads its entire font sheet as an uncompressed RGBA8 image.
-// Forward every other image unmodified. Never write to the caller's buffer.
+#include "sprites.h"
+
+// Never write to the caller's buffer. Pass the original pixels through on
+// unknown images, allocation failures or incomplete label rendering.
 void ZhglTexImage2D(uint target, int level, int internal, int w, int h, int border,
                     uint format, uint type, const void *pixels) {
     byte *copy = NULL;
-    if (!level && w == W && h == H && format == 0x1908 && type == 0x1401 &&
-        pixels && isFontAtlas(pixels)) {
-        const size_t n = W * H * 4;
-        copy = HeapAlloc(GetProcessHeap(), 0, n);
-        if (copy) {
-            for (size_t i = 0; i < n; i++) copy[i] = ((const byte *)pixels)[i];
-            drawGlyphs(copy);
+    const void *result = pixels;
+    if (target == 0x0de1 && !level && !border && format == 0x1908 && type == 0x1401 && pixels) {
+        int atlas = w == W && h == H && isFontAtlas(pixels);
+        const Label *label = h <= 128 || (w == 817 && h == 258) ? findLabel(w, h, pixels) : NULL;
+        if (atlas || label) {
+            size_t n = (size_t)w * h * 4;
+            copy = HeapAlloc(GetProcessHeap(), 0, n);
+            if (copy) {
+                for (size_t i = 0; i < n; i++) copy[i] = ((const byte *)pixels)[i];
+                if (atlas) drawGlyphs(copy);
+                if (atlas || drawLabel(copy, label)) result = copy;
+            }
         }
     }
-    glTexImage2D(target, level, internal, w, h, border, format, type, copy ? copy : pixels);
+    glTexImage2D(target, level, internal, w, h, border, format, type, result);
     if (copy) HeapFree(GetProcessHeap(), 0, copy);
 }

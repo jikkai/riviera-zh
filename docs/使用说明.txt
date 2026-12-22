@@ -25,7 +25,7 @@ Windows / Steam 日文版 / Build {{BUILD}} / AppID {{APP}}
 
 内容与限制
 本版共 {{COUNT}} 处文本替换，覆盖各章、隐藏路线、结局、物品、战斗、图鉴和系统提示。
-对白采用现代汉语，简体版使用 Microsoft YaHei，繁体版使用 Microsoft JhengHei。请确保 Windows 已安装对应字体。图片文字、语音、部分英文标签和制作人员姓名保留原样。
+对白采用现代汉语，简体版使用 Microsoft YaHei，繁体版使用 Microsoft JhengHei。请确保 Windows 已安装对应字体。片头字幕、标题画面中的日文和设置菜单已汉化。其他图片可能仍有日文。语音、英文按钮和制作人员姓名保留原样。
 标题画面选 Game Start。MOVE 为移动，QUEST 为探索，Over Skill 为奥义，Overdrive 为能量表。
 Steam 更新、切换语言或验证完整性可能覆盖汉化。更新后若版本不匹配，切勿强装。
 
