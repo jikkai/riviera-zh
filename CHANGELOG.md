@@ -12,6 +12,12 @@
 - 修复第 1-6 章连环石群的调查点显示成“纸”的问题，统一该处调查、移动和对白中的“铁链／鐵鏈”。
 - 简繁两版各补入 269 条原先漏掉的文本，包括调查点、技能、敌人类型、物品和带参数的战斗说明。保留原版人员名单所用的字位，避免姓名和假名被替换。
 
+## [1.3.0] - 2026-12-22
+
+### Fixed
+
+- **i18n:** retranslate the story in Simplified and Traditional Chinese ([#3](https://github.com/jikkai/riviera-zh/issues/3)) ([e1e3fbb](https://github.com/jikkai/riviera-zh/commit/e1e3fbb5abd2eba682924bc078ef513e99550f7a))
+
 ## [1.2.0] - 2026-12-22
 
 ### Added
@@ -43,5 +49,6 @@
 - 提供 Windows 汉化与日文还原工具，兼容已有 v0.1 和 v1.0 用户。
 - 加入可编辑的分章译文、字库与控制符检查、自动打包和标签发布流程。
 
-[Unreleased]: https://github.com/jikkai/riviera-zh/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/jikkai/riviera-zh/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/jikkai/riviera-zh/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/jikkai/riviera-zh/compare/v1.1.0...v1.2.0
