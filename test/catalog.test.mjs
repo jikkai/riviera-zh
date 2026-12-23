@@ -8,6 +8,7 @@ import {
 import { verifyGlyphs } from '../scripts/verify-glyphs.mjs'
 import { traditionalText } from '../scripts/traditional.mjs'
 import { artifacts, names } from '../scripts/artifacts.mjs'
+import { spriteLabels } from '../scripts/sprites.mjs'
 
 const tag = 'v' + pkg.version
 
@@ -122,6 +123,11 @@ test('reproducible ZIPs contain only allowlisted files and the compiled text', (
     const launcher = Buffer.from(installZip[base + script]).toString()
     assert.equal(native.toString('ascii', 0, 2), 'MZ')
     assert.ok(native.includes(Buffer.from(face, 'utf16le')))
+    for (const { text, hint } of spriteLabels(locale)) {
+      for (const line of [text, hint].filter(Boolean)) {
+        assert.ok(native.includes(Buffer.from(line + '\0', 'utf16le')), locale + ' missing ' + line)
+      }
+    }
     assert.ok(compile(loadTranslations(locale)).equals(patch))
     assert.ok(launcher.includes("$folder = '" + folder + "'"))
     assert.ok(launcher.includes("$fontHashes = @('" + sha256(native) + "')"))
